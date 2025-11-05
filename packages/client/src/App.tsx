@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Button } from "./components/ui/button";
 
 function App() {
   const [message, setMessage] = useState('');
@@ -10,10 +11,11 @@ function App() {
       .catch((error) => console.error("Error fetching message:", error));
   }, []);
   return (
-    <>
+    <div className="p-4">
       <h1 className="text-4xl font-bold border-4 border-amber-500">Fullstack Ai powered app</h1>
       <p className="text-lg">{message}</p>
-    </>
+      <Button>Click me</Button>
+    </div>
   );
 }
 
