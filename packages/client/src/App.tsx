@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import "./App.css";
 
 function App() {
   const [message, setMessage] = useState('');
@@ -12,8 +11,8 @@ function App() {
   }, []);
   return (
     <>
-      <h1>Fullstack Ai powered app</h1>
-      <p>{message}</p>
+      <h1 className="text-4xl font-bold border-4 border-amber-500">Fullstack Ai powered app</h1>
+      <p className="text-lg">{message}</p>
     </>
   );
 }
