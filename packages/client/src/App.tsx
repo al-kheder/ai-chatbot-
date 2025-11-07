@@ -12,7 +12,10 @@ function App() {
     }, []);
     return (
         <div className="p-4">
-            <h1 className="text-4xl font-bold border-4 border-amber-500">
+            <h1
+                draggable={true}
+                className="text-4xl font-bold border-4 border-amber-500"
+            >
                 Fullstack Ai powered app
             </h1>
             <p className="text-lg">{message}</p>
