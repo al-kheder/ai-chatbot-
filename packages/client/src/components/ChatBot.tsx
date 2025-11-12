@@ -1,20 +1,48 @@
-import { Button } from './ui/button';
-import { FaArrowUp } from 'react-icons/fa';
+import axios from 'axios';
+import { useRef, useState, type KeyboardEvent } from 'react';
+
+import ReactMarkdown from 'react-markdown';
 import { useForm } from 'react-hook-form';
+import { FaArrowUp } from 'react-icons/fa';
+import { Button } from './ui/button';
 
 interface FormeData {
     prompt: string;
 }
 
+type ChatResponse = {
+    message: string;
+};
+
+type Messages = {
+    content: string;
+    role: 'user' | 'bot';
+};
+
 const ChatBot = () => {
+    const [messages, setMessages] = useState<Messages[]>([]);
+    const conversationId = useRef(crypto.randomUUID());
     const { register, handleSubmit, reset, formState } = useForm<FormeData>();
 
-    const onSubmit = (data: FormeData) => {
-        console.log(data);
+    const onSubmit = async ({ prompt }: FormeData) => {
+        //Potential issue: If multiple updates happen quickly, you might get stale data:
+        //setMessages([...messages, prompt]);
+        //Guarantees: Each update builds upon the previous one:
+        setMessages((prev) => [...prev, { content: prompt, role: 'user' }]);
+        console.log(prompt);
         reset();
+        const { data } = await axios.post<ChatResponse>('/api/chat', {
+            prompt,
+            conversationId: conversationId.current,
+        });
+        console.log(data);
+        setMessages((prev) => [
+            ...prev,
+            { content: data.message, role: 'bot' },
+        ]);
     };
 
-    const onKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
         // Submit on Enter, but allow new lines with Shift+Enter
         if (event.key === 'Enter' && !event.shiftKey) {
             event.preventDefault(); // Prevent adding a new line
@@ -22,27 +50,43 @@ const ChatBot = () => {
         }
     };
     return (
-        <form
-            onSubmit={handleSubmit(onSubmit)}
-            className="flex flex-col gap-2 items-end border-2  rounded-3xl p-4  "
-        >
-            <textarea
-                onKeyDown={onKeyDown}
-                className="w-full border-0 focus:outline-0 resize-none"
-                placeholder="Ask anything"
-                maxLength={1000}
-                {...register('prompt', {
-                    required: true,
-                    validate: (value) => value.trim().length > 0,
-                })}
-            />
-            <Button
-                disabled={!formState.isValid}
-                className="rounded-full w-9 h-9"
+        <div>
+            <div className="flex flex-col h-96 overflow-y-auto border-2 rounded-3xl p-4 mb-4">
+                {messages.map((msg, index) => (
+                    <div
+                        key={index}
+                        className={`px-3 py-1 my-2 rounded-lg ${
+                            msg.role === 'user'
+                                ? 'bg-blue-500 self-end text-white'
+                                : 'bg-gray-200 self-start'
+                        }`}
+                    >
+                        <ReactMarkdown>{msg.content}</ReactMarkdown>
+                    </div>
+                ))}
+            </div>
+            <form
+                onSubmit={handleSubmit(onSubmit)}
+                className="flex flex-col gap-2 items-end border-2  rounded-3xl p-4  "
             >
-                <FaArrowUp />
-            </Button>
-        </form>
+                <textarea
+                    onKeyDown={onKeyDown}
+                    className="w-full border-0 focus:outline-0 resize-none"
+                    placeholder="Ask anything"
+                    maxLength={1000}
+                    {...register('prompt', {
+                        required: true,
+                        validate: (value) => value.trim().length > 0,
+                    })}
+                />
+                <Button
+                    disabled={!formState.isValid}
+                    className="rounded-full w-9 h-9"
+                >
+                    <FaArrowUp />
+                </Button>
+            </form>
+        </div>
     );
 };
 
