@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { use, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 
 import ReactMarkdown from 'react-markdown';
 import { useForm } from 'react-hook-form';
@@ -21,14 +21,25 @@ type Messages = {
 
 const ChatBot = () => {
     const [messages, setMessages] = useState<Messages[]>([]);
+    const [isBotTyping, setIsBotTyping] = useState(false);
     const conversationId = useRef(crypto.randomUUID());
+    const messagesContainerRef = useRef<HTMLElement | null>(null);
     const { register, handleSubmit, reset, formState } = useForm<FormeData>();
+
+    useEffect(() => {
+        const container = messagesContainerRef.current;
+        if (container) {
+            // Scroll to the bottom of the container
+            container.scrollTop = container.scrollHeight;
+        }
+    }, [messages]);
 
     const onSubmit = async ({ prompt }: FormeData) => {
         //Potential issue: If multiple updates happen quickly, you might get stale data:
         //setMessages([...messages, prompt]);
         //Guarantees: Each update builds upon the previous one:
         setMessages((prev) => [...prev, { content: prompt, role: 'user' }]);
+        setIsBotTyping(true);
         console.log(prompt);
         reset();
         const { data } = await axios.post<ChatResponse>('/api/chat', {
@@ -40,6 +51,7 @@ const ChatBot = () => {
             ...prev,
             { content: data.message, role: 'bot' },
         ]);
+        setIsBotTyping(false);
     };
 
     const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -51,7 +63,10 @@ const ChatBot = () => {
     };
     return (
         <div>
-            <div className="flex flex-col h-96 overflow-y-auto border-2 rounded-3xl p-4 mb-4">
+            <div
+                ref={messagesContainerRef}
+                className="flex flex-col h-96 overflow-y-auto border-2 rounded-3xl p-4 mb-4"
+            >
                 {messages.map((msg, index) => (
                     <div
                         key={index}
@@ -64,6 +79,13 @@ const ChatBot = () => {
                         <ReactMarkdown>{msg.content}</ReactMarkdown>
                     </div>
                 ))}
+                {isBotTyping && (
+                    <div className="flex self-start gap-1.5 px-3 py-1 my-2 rounded-lg bg-gray-200">
+                        <div className="w-2 h-2 rounded-full bg-gray-800 animate-pulse"></div>
+                        <div className="w-2 h-2 rounded-full bg-gray-800 animate-pulse [animation-delay:0.2s]"></div>
+                        <div className="w-2 h-2 rounded-full bg-gray-800 animate-pulse [animation-delay:0.4s]"></div>
+                    </div>
+                )}
             </div>
             <form
                 onSubmit={handleSubmit(onSubmit)}
