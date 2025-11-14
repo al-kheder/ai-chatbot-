@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { use, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 
 import ReactMarkdown from 'react-markdown';
 import { useForm } from 'react-hook-form';
@@ -22,8 +22,10 @@ type Messages = {
 const ChatBot = () => {
     const [messages, setMessages] = useState<Messages[]>([]);
     const [isBotTyping, setIsBotTyping] = useState(false);
+    const [error, setError] = useState('');
     const conversationId = useRef(crypto.randomUUID());
     const messagesContainerRef = useRef<HTMLElement | null>(null);
+    const textareaRef = useRef<HTMLTextAreaElement | null>(null);
     const { register, handleSubmit, reset, formState } = useForm<FormeData>();
 
     useEffect(() => {
@@ -34,24 +36,38 @@ const ChatBot = () => {
         }
     }, [messages]);
 
+    useEffect(() => {
+        if (!isBotTyping && textareaRef.current) {
+            textareaRef.current.focus();
+        }
+    }, [isBotTyping]);
+
     const onSubmit = async ({ prompt }: FormeData) => {
-        //Potential issue: If multiple updates happen quickly, you might get stale data:
-        //setMessages([...messages, prompt]);
-        //Guarantees: Each update builds upon the previous one:
-        setMessages((prev) => [...prev, { content: prompt, role: 'user' }]);
-        setIsBotTyping(true);
-        console.log(prompt);
-        reset();
-        const { data } = await axios.post<ChatResponse>('/api/chat', {
-            prompt,
-            conversationId: conversationId.current,
-        });
-        console.log(data);
-        setMessages((prev) => [
-            ...prev,
-            { content: data.message, role: 'bot' },
-        ]);
-        setIsBotTyping(false);
+        try {
+            //Potential issue: If multiple updates happen quickly, you might get stale data:
+            //setMessages([...messages, prompt]);
+            //Guarantees: Each update builds upon the previous one:
+            setMessages((prev) => [...prev, { content: prompt, role: 'user' }]);
+            setIsBotTyping(true);
+            console.log(prompt);
+            setError('');
+            reset({ prompt: '' });
+            const { data } = await axios.post<ChatResponse>('/api/chat', {
+                prompt,
+                conversationId: conversationId.current,
+            });
+            console.log(data);
+            setMessages((prev) => [
+                ...prev,
+                { content: data.message, role: 'bot' },
+            ]);
+            setIsBotTyping(false);
+        } catch (error) {
+            console.error(error);
+            setError('Something went wrong. Please try again later.');
+        } finally {
+            setIsBotTyping(false);
+        }
     };
 
     const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -61,15 +77,25 @@ const ChatBot = () => {
             handleSubmit(onSubmit)(); // Manually trigger the form submission
         }
     };
+
+    const onCopyMessage = (e: React.ClipboardEvent<HTMLParagraphElement>) => {
+        const selection = window.getSelection()?.toString().trim();
+        if (selection && selection.length > 0) {
+            e.preventDefault();
+            e.clipboardData.setData('text/plain', selection);
+        }
+    };
+
     return (
         <div>
             <div
                 ref={messagesContainerRef}
-                className="flex flex-col h-96 overflow-y-auto border-2 rounded-3xl p-4 mb-4"
+                className="flex flex-col h-[50vh] overflow-y-auto border-2 rounded-3xl p-4 mb-4"
             >
                 {messages.map((msg, index) => (
                     <div
                         key={index}
+                        onCopy={onCopyMessage}
                         className={`px-3 py-1 my-2 rounded-lg ${
                             msg.role === 'user'
                                 ? 'bg-blue-500 self-end text-white'
@@ -86,6 +112,7 @@ const ChatBot = () => {
                         <div className="w-2 h-2 rounded-full bg-gray-800 animate-pulse [animation-delay:0.4s]"></div>
                     </div>
                 )}
+                {error && <div className="text-red-500 mt-2">{error}</div>}
             </div>
             <form
                 onSubmit={handleSubmit(onSubmit)}
@@ -95,6 +122,7 @@ const ChatBot = () => {
                     onKeyDown={onKeyDown}
                     className="w-full border-0 focus:outline-0 resize-none"
                     placeholder="Ask anything"
+                    autoFocus
                     maxLength={1000}
                     {...register('prompt', {
                         required: true,
