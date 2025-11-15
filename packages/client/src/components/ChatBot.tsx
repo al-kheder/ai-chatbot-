@@ -30,14 +30,12 @@ const ChatBot = () => {
             //Guarantees: Each update builds upon the previous one:
             setMessages((prev) => [...prev, { content: prompt, role: 'user' }]);
             setIsBotTyping(true);
-
             setError('');
-
             const { data } = await axios.post<ChatResponse>('/api/chat', {
                 prompt,
                 conversationId: conversationId.current,
             });
-            console.log(data);
+            console.log('i am from handleSubmit in the parent ', data);
             setMessages((prev) => [
                 ...prev,
                 { content: data.message, role: 'bot' },

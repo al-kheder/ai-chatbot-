@@ -16,7 +16,7 @@ const ChatInput = ({ onSubmit }: Props) => {
         useForm<ChatFormeData>();
 
     const submit = handleSubmit((data) => {
-        console.log(data);
+        console.log('i am from handleSubmit', data);
         reset({ prompt: '' });
         onSubmit(data);
     });
