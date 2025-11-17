@@ -8,11 +8,11 @@ const client = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY,
 });
 
-const parkInfo = fs.readFileSync(
-    path.join(__dirname, '..', 'prompts', 'WonderWorld.md'),
+const aliInfo = fs.readFileSync(
+    path.join(__dirname, '..', 'prompts', 'profile_ali_alkheder.md'),
     'utf-8'
 );
-const instructions = template.replace('{{parkInfo}}', parkInfo);
+const instructions = template.replace('{{profile_markdown}}', aliInfo);
 
 type ChatResponse = {
     id: string;
