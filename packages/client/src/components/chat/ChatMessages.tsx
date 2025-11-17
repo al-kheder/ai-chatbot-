@@ -34,7 +34,7 @@ const ChatMessages = ({ messages }: Props) => {
                 <div
                     key={index}
                     onCopy={onCopyMessage}
-                    className={`px-3 py-1 my-2 rounded-lg ${
+                    className={`px-3 py-1 my-2 max-w-md rounded-lg ${
                         msg.role === 'user'
                             ? 'bg-blue-500 self-end text-white'
                             : 'bg-gray-200 self-start'

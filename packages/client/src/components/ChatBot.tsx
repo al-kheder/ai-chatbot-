@@ -5,6 +5,13 @@ import type { Messages } from './chat/ChatMessages';
 import ChatMessages from './chat/ChatMessages';
 import TypingIndicator from './chat/TypingIndicator';
 import ChatInput, { type ChatFormeData } from './chat/ChatInput';
+import popSound from '../assets/sounds/pop.mp3';
+import notificationSound from '../assets/sounds/notification.mp3';
+
+const popAudio = new Audio(popSound);
+popAudio.volume = 0.2;
+const notificationAudio = new Audio(notificationSound);
+notificationAudio.volume = 0.2;
 
 type ChatResponse = {
     message: string;
@@ -31,6 +38,7 @@ const ChatBot = () => {
             setMessages((prev) => [...prev, { content: prompt, role: 'user' }]);
             setIsBotTyping(true);
             setError('');
+            popAudio.play();
             const { data } = await axios.post<ChatResponse>('/api/chat', {
                 prompt,
                 conversationId: conversationId.current,
@@ -40,6 +48,7 @@ const ChatBot = () => {
                 ...prev,
                 { content: data.message, role: 'bot' },
             ]);
+            notificationAudio.play();
             setIsBotTyping(false);
         } catch (error) {
             console.error(error);
@@ -50,8 +59,8 @@ const ChatBot = () => {
     };
 
     return (
-        <div>
-            <div className="flex flex-col h-[50vh] overflow-y-auto border-2 rounded-3xl p-4 mb-4">
+        <div className="flex flex-col  w-[70vw]">
+            <div className="flex flex-col h-[50vh]  overflow-y-auto border-2 rounded-3xl p-8 mb-4">
                 <ChatMessages messages={messages} />
                 {isBotTyping && <TypingIndicator />}
                 {error && <div className="text-red-500 mt-2">{error}</div>}
