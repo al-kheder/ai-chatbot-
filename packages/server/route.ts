@@ -4,9 +4,6 @@ import { chatController } from './controllers/chat.controller';
 
 const router = express.Router();
 
-router.get('/', (req: Request, res: Response) => {
-    res.send(' Hello World!');
-});
 router.get('/api/hello', (req: Request, res: Response) => {
     res.json({ message: 'Hello from the server!' });
 });
