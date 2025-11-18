@@ -1,5 +1,5 @@
 # Builder stage: install deps and build the client
-FROM ghcr.io/oven-sh/bun:latest AS builder
+FROM oven/bun:latest AS builder
 WORKDIR /app
 
 # Copy the entire repo (node_modules is ignored via .dockerignore)
@@ -12,7 +12,7 @@ RUN bun install
 RUN bun run --cwd packages/client build
 
 # Runtime stage: use the same Bun image to keep things simple
-FROM ghcr.io/oven-sh/bun:latest
+FROM oven/bun:latest
 WORKDIR /app
 
 # Copy everything from the builder stage (includes node_modules, dist, etc.)
