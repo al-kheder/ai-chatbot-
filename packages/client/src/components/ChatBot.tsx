@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { useEffect, useRef, useState } from 'react';
+import { uuidv4 } from '../lib/uuid';
 
 import type { Messages } from './chat/ChatMessages';
 import ChatMessages from './chat/ChatMessages';
@@ -21,7 +22,7 @@ const ChatBot = () => {
     const [messages, setMessages] = useState<Messages[]>([]);
     const [isBotTyping, setIsBotTyping] = useState(false);
     const [error, setError] = useState('');
-    const conversationId = useRef(crypto.randomUUID());
+    const conversationId = useRef(uuidv4());
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
     useEffect(() => {
